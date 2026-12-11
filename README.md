@@ -6,6 +6,8 @@
 
 A pump.fun paper-trading bot for make.fun's "Pump.fun Paper Sprint: Free Entry, Six Hours, Top 10 Paid" bounty, $2 in USDC. It trades fresh pump.fun launches on a replay of real Solana chain data: tiny probes on filtered launches with fast exits, cheap bar-filler probes that bank the 20-distinct-mint minimum early, and a completion-chaser sleeve that buys coins grinding toward the 85 SOL bonding-curve completion cap (in the dev window, 25% of gradual rq≥50 crossers completed at 14.7x).
 
+Measured on the dev window (grade-local, process driver): Net PnL **+1.10 SOL**, 253 distinct mints traded, max drawdown 9.8% — above hold-cash (0 SOL) with the guardrails (≥20 distinct mints, ≤50% drawdown) met with headroom.
+
 ## Run it
 
 ```sh
