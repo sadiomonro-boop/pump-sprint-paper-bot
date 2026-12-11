@@ -363,10 +363,22 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Strategy {
             if (pendingAdd.has(f.mint)) pendingAdd.delete(f.mint);
           }
         } else if (f.side === 'buy' && f.status !== 'filled') {
+          // A chase buy that never filled must not burn the chase: clear
+          // the chased marker and hand the entry back, so the mint can be
+          // chased again later (S1). Without this a failed chase loses one
+          // chase slot permanently for the rest of the window.
+          const wasChase = pendingChase.has(f.mint);
           pendingProbe.delete(f.mint);
           pendingAdd.delete(f.mint);
           pendingChase.delete(f.mint);
           pendingBroad.delete(f.mint);
+          if (wasChase) {
+            const c = coins.get(f.mint);
+            if (c !== undefined) {
+              c.chased = false;
+              if (c.entries > 0) c.entries--;
+            }
+          }
         } else if (f.side === 'sell' && f.status === 'filled') {
           if (h !== undefined) {
             h.received += BigInt(f.quote_lamports);
@@ -596,7 +608,12 @@ export function createStrategy(p: Params = DEFAULT_PARAMS): Strategy {
       // chase threshold after the early window is grinding toward the 85 SOL
       // completion cap (in dev, 25% of gradual rq>=50 crossers completed).
       if (p.chaseRqLamports > 0) {
-        let chasers = 0;
+        // Count chases already in flight as well as held chaser positions:
+        // a chase buy sent but not yet filled (2-slot latency) is invisible
+        // to a held-only tally, so a fourth chase could slip past the cap
+        // of 3 (S2). A mint leaves the pending set the moment its buy fills
+        // and becomes a held chaser, so the two counts never overlap.
+        let chasers = pendingChase.size;
         for (const h of held.values()) if (h.chaser) chasers++;
         for (const c of coins.values()) {
           if (orders.length >= cap || slotsLeft <= 0 || chasers >= p.maxChasers) break;

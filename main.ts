@@ -4,8 +4,8 @@
 // cheap bar-filler probes that bank the 20-distinct-mint minimum early, and a
 // completion-chaser sleeve that buys coins grinding toward the 85 SOL bonding
 // curve completion cap. Measured on the dev window with the kit grader
-// (grade-local, process driver): Net PnL +1.10 SOL, 253 distinct mints,
-// max drawdown 9.8% — above hold-cash (0 SOL) with the guardrails met.
+// (grade-local, process driver): Net PnL +1.42 SOL, 254 distinct mints,
+// max drawdown 9.6% — above hold-cash (0 SOL) with the guardrails met.
 // The bot runs on Node 22 with types stripped: zero dependencies, no build,
 // no install.
 //
